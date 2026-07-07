@@ -123,6 +123,7 @@ export default function RtiAct() {
         <div className="mt-12 bg-[#ea580c] rounded-2xl p-8 text-center text-white flex flex-col items-center justify-center gap-5 shadow-md">
           <h2 className="text-2xl font-bold tracking-wide">Apply For RTI</h2>
           <button 
+            suppressHydrationWarning
             type="button"
             className="bg-white text-[#ea580c] hover:bg-orange-50 font-bold py-3 px-8 rounded-xl transition shadow-sm text-sm tracking-wide"
           >

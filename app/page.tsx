@@ -2,9 +2,6 @@
 'use client'
 
 import { useState } from 'react'
-import TopContactBar from '@/components/TopContactBar'
-// import NavigationHeader from '@/components/NavigationHeader'
-// import Footer from '@/components/Footer'
 import Homepage from '@/components/pages/Homepage'
 import AboutDistrictSection from '@/components/Hero/AboutDistrict-Section'
 import ChairmanProfile from '@/components/pages/ChairmanProfile'
@@ -65,7 +62,6 @@ export default function Page() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <TopContactBar />
       <main className="flex-1 w-full">
         {renderPage()}
       </main>

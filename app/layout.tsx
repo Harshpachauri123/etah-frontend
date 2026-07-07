@@ -24,13 +24,18 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en suppresshydrationwarning"  className={`${geistSans.variable} ${geistMono.variable} scroll-smooth`}>
-      <body className="font-sans antialiased bg-background text-foreground">
-        <NavigationHeader />
-        {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
-        <Footer />
-      </body>
-    </html>
-  )
+  <html 
+    lang="en" 
+    suppressHydrationWarning
+    data-scroll-behavior="smooth"
+    className={`${geistSans.variable} ${geistMono.variable} scroll-smooth`}
+  >
+    <body className="font-sans antialiased bg-background text-foreground">
+      <NavigationHeader />
+      {children}
+      {process.env.NODE_ENV === 'production' && <Analytics />}
+      <Footer />
+    </body>
+  </html>
+)
 }
