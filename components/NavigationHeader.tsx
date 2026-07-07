@@ -72,7 +72,7 @@ export default function NavigationHeader() {
 
       {/* Secondary Navbar */}
       <nav className="w-full bg-blue-700 text-white">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-6 text-sm">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-6 text-lg">
           {[
             { name: 'About', path: '/about' },
             { name: 'Department', path: '/department' },
