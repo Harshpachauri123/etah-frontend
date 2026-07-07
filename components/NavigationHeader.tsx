@@ -1,7 +1,7 @@
 
 'use client'
 
-import { Search } from 'lucide-react'
+import { Search, UserPlus } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -23,7 +23,7 @@ export default function NavigationHeader() {
         <div className="flex items-center gap-3">
           <img src="/logo.png" alt="Nagar Palika Logo" className="w-12 h-12" />
           <div>
-            <h1 className="text-xl font-bold text-blue-700">Nagar Palika Parishad Etah</h1>
+            <h1 className="text-2xl font-bold text-blue-700">Nagar Palika Parishad, Etah</h1>
             <p className="text-medium text-black-600">Etah, Uttar Pradesh, India</p>
           </div>
         </div>
@@ -61,6 +61,13 @@ export default function NavigationHeader() {
             className="bg-transparent text-sm outline-none w-full"
           />
         </div>
+        {/* Sign Up Button */}
+        <button
+          suppressHydrationWarning
+          className="flex items-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shrink-0 shadow-sm ">
+          <UserPlus className="w-4 h-4" />
+          <span>Sign Up</span>
+        </button>
       </div>
 
       {/* Secondary Navbar */}
