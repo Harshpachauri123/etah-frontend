@@ -156,7 +156,9 @@ export default function ChairmanProfile() {
             </div>
 
             {/* Grievance Button */}
-            <button className="w-full bg-red-600 text-white py-4 rounded-lg font-semibold hover:bg-red-700 transition text-center flex items-center justify-center gap-2">
+            <button
+            suppressContentEditableWarning
+              className="w-full bg-red-600 text-white py-4 rounded-lg font-semibold hover:bg-red-700 transition text-center flex items-center justify-center gap-2">
               <AlertCircle className="w-5 h-5" />
               Public Grievance
             </button>
