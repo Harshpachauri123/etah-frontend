@@ -100,13 +100,6 @@ export default function Staff() {
                   </div>
                 </div>
 
-                {/* Call to Action Button */}
-                <button 
-                  type="button"
-                  className="w-full bg-[#9333ea] hover:bg-[#7e22ce] text-white font-semibold py-3 px-4 rounded-xl transition text-center text-sm tracking-wide"
-                >
-                  Send Message
-                </button>
               </div>
             </div>
           ))}

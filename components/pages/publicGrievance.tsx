@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState  } from 'react'
 import { 
   ArrowRight, 
   MessageSquareWarning, 
@@ -48,7 +48,6 @@ export default function PublicGrievance() {
       [name]: value,
     }))
   } 
-   
 
   // Form submission handler and generate random complaint ID
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {

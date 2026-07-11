@@ -1,6 +1,8 @@
+
 'use client'
 
 import React from 'react'
+import Image from 'next/image'
 import { Calendar, Clock, MapPin } from 'lucide-react'
 
 interface EventItem {
@@ -10,111 +12,136 @@ interface EventItem {
   date: string
   time: string
   location: string
+  imageUrl: string
 }
 
 export default function Events() {
-  // Event data derived directly from the layout cards in your screenshots
   const eventsList: EventItem[] = [
     {
       id: 'Swachh-Bharat',
-      title: 'Swachh BharatDay',
-      descriptionKey: 'Event SwachhDesc',
+      title: 'Swachh Bharat Day',
+      descriptionKey: 'Cleanliness drive conducted with large citizen participation.',
       date: '15 Mar 2024',
-      time: '10:00 AM',
-      location: 'Town Hall'
+      time: '07:00 AM',
+      location: 'Town Hall, Nagar Panchayat',
+      imageUrl: 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?q=80&w=800&auto=format&fit=crop'
     },
     {
       id: 'citizen-Awareness',
-      title: 'Citizen AwarenessProgram',
-      descriptionKey: 'Event CitizenDesc',
+      title: 'Citizen Awareness Program',
+      descriptionKey: 'Workshop on civic sense, digital services and water conservation held.',
       date: '22 Mar 2024',
-      time: '2:00 PM',
-      location: 'Community Center'
-    },
-    {
-      id: 'Infra-Open',
-      title: 'Infrastructure Open',
-      descriptionKey: 'Event InfraDesc',
-      date: '29 Mar 2024',
-      time: '11:00 AM',
-      location: 'Station Road'
+      time: '02:00 PM',
+      location: 'Community Center',
+      imageUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=800&auto=format&fit=crop'
     },
     {
       id: 'Public-meeting',
-      title: 'Public Meeting',
-      descriptionKey: 'Event MeetingDesc',
-      date: '05 Apr 2024',
-      time: '3:00 PM',
-      location: 'Municipal Building'
+      title: 'Independence Day',
+      descriptionKey: 'Flag hoisting ceremony and cultural celebrations.',
+      date: '15 Aug 2024',
+      time: '08:00 AM',
+      location: 'Municipal Building',
+      imageUrl: 'https://images.unsplash.com/photo-1532375810709-75b1da00537c?q=80&w=800&auto=format&fit=crop'
+    },
+    {
+      id: 'Womens-Day',
+      title: 'Women\'s Day Celebration',
+      descriptionKey: 'Programs and workshops for empowerment & awareness.',
+      date: '08 Mar 2024',
+      time: '10:00 AM',
+      location: 'Town Hall',
+      imageUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop'
+    },
+    {
+      id: 'Health-Camp',
+      title: 'Free Health Camp',
+      descriptionKey: 'General health checkup and free medicine distribution by medical teams.',
+      date: '05 Aug 2024',
+      time: '09:00 AM',
+      location: 'Primary Health Center',
+      imageUrl: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=800&auto=format&fit=crop'
     }
   ]
 
   return (
-    <div className="w-full bg-gray-50 min-h-screen pb-16">
+    <div className="w-full bg-[#f8fafc] min-h-screen pb-16">
       
-      {/* Green Banner Section */}
-      <section className="w-full bg-[#10b981] text-white py-12 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-2">Events</h1>
-          <p className="text-emerald-100 text-lg">Events Description</p>
-        </div>
+      {/* Top Header Section */}
+      <section className="w-full text-center py-10 px-6">
+        <h1 className="text-3xl md:text-4xl font-extrabold text-[#1e3a8a] tracking-tight">
+          Events & News
+        </h1>
+        <p className="text-gray-500 text-sm md:text-base mt-2">
+          Latest updates and public activities from Nagar Panchayat Mainpuri.
+        </p>
       </section>
 
-      {/* Grid Cards Container */}
-      <main className="max-w-7xl mx-auto px-6 md:px-12 py-10">
-        <div className="grid gap-8 md:grid-cols-2">
+      {/* Main Events Grid */}
+      <main className="max-w-7xl mx-auto px-4 md:px-8">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {eventsList.map((event) => (
             <div 
               key={event.id} 
-              className="bg-white rounded-xl border border-emerald-500 overflow-hidden shadow-sm flex flex-col justify-between"
+              className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow border border-gray-100 flex flex-col justify-between"
             >
-              {/* Card Header Title */}
-              <div className="bg-[#10b981] text-white px-6 py-4">
-                <h2 className="text-xl md:text-2xl font-bold tracking-wide">{event.title}</h2>
-              </div>
-
-              {/* Card Body Details */}
-              <div className="p-6 flex-1 flex flex-col justify-between gap-6">
-                <div>
-                  <p className="text-gray-600 mb-6 font-medium">{event.descriptionKey}</p>
+              <div>
+                {/* Image & Date Badge Overlay */}
+                <div className="relative w-full h-48 bg-gray-100">
+                  <Image 
+                    src={event.imageUrl} 
+                    alt={event.title}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
                   
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 text-gray-700">
-                      <Calendar className="h-5 w-5 text-[#10b981]" />
-                      <span className="font-semibold text-sm md:text-base">{event.date}</span>
-                    </div>
-                    
-                    <div className="flex items-center gap-3 text-gray-700">
-                      <Clock className="h-5 w-5 text-[#10b981]" />
-                      <span className="font-semibold text-sm md:text-base">{event.time}</span>
-                    </div>
-                    
-                    <div className="flex items-center gap-3 text-gray-700">
-                      <MapPin className="h-5 w-5 text-[#10b981]" />
-                      <span className="font-semibold text-sm md:text-base">{event.location}</span>
-                    </div>
+                  {/* Date Badge */}
+                  <div className="absolute top-3 left-3 bg-[#0070f3] text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md">
+                    {event.date}
                   </div>
                 </div>
 
-                {/* Registration Action Button */}
-                <button 
-                  type="button"
-                  className="w-full bg-[#10b981] hover:bg-[#0fa572] text-white font-semibold py-3 px-4 rounded-lg transition dynamic-btn text-center"
-                >
-                  Register Event
-                </button>
+                {/* Card Details Body */}
+                <div className="p-5">
+                  <h2 className="text-lg font-bold text-gray-900 mb-2 line-clamp-1">
+                    {event.title}
+                  </h2>
+                  <p className="text-xs text-gray-500 mb-4 line-clamp-2 min-h-[32px]">
+                    {event.descriptionKey}
+                  </p>
+
+                  {/* Metadata List */}
+                  <div className="space-y-2 pt-2 border-t border-gray-100 text-xs text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <span>{event.date}</span>
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <span>{event.time}</span>
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <span className="truncate">{event.location}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Lower Upcoming Calendar Banner Block */}
-        <div className="mt-12 bg-blue-50 border border-blue-100 rounded-xl p-8 flex flex-col gap-4 items-start shadow-inner">
-          <h2 className="text-2xl font-bold text-blue-900 tracking-wide">Upcoming Events</h2>
-          <p className="text-blue-700 font-medium">Events CalendarDesc</p>
+        {/* Bottom Upcoming Events Banner */}
+        <div className="mt-12 bg-[#e0f2fe] border border-blue-100 rounded-2xl p-8 flex flex-col items-center text-center gap-3 shadow-sm">
+          <h2 className="text-2xl font-bold text-[#1e3a8a]">Upcoming Events</h2>
+          <p className="text-blue-800 text-sm">Events CalendarDesc</p>
           <button 
+            suppressHydrationWarning
             type="button"
-            className="bg-[#10b981] hover:bg-[#0fa572] text-white font-semibold py-3 px-6 rounded-lg transition"
+            className="mt-2 bg-[#10b981] hover:bg-[#0ea5e9] text-white font-semibold py-2.5 px-6 rounded-xl transition-colors shadow-sm text-sm"
           >
             View Calendar
           </button>

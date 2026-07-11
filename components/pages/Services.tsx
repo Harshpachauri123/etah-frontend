@@ -100,13 +100,6 @@ export default function Services() {
                 <p className="text-gray-600 text-sm mb-6 leading-relaxed">
                   {service.description}
                 </p>
-                <a
-                  href={service.link}
-                  className="inline-flex items-center gap-2 text-blue-700 font-semibold hover:text-blue-900 transition group/link"
-                >
-                  Explore
-                  <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition" />
-                </a>
               </div>
             )
           })}

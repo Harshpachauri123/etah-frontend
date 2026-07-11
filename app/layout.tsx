@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Home',
+  title: 'NAGAR PALIKA PARISHAD, ETAH',
   description: 'Official website of Nagar Palika Parishad, Etah - Empowering citizens through digital transparency and efficient municipal services',
 
 }

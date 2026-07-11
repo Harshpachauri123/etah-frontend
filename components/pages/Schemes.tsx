@@ -10,6 +10,7 @@ export default function Schemes() {
       icon: Home,
       color: 'bg-blue-100',
       borderColor: 'border-blue-500',
+      link: 'https://pmay-urban.gov.in/'
     },
     {
       title: 'Swachh Bharat Mission',
@@ -17,21 +18,17 @@ export default function Schemes() {
       icon: Trash2,
       color: 'bg-green-100',
       borderColor: 'border-green-500',
+      link: 'https://swachhbharatmission.gov.in/'
     },
-    // {
-    //   title: 'NULM',
-    //   description: 'Skill training, livelihood support, and entrepreneurship opportunities for urban poor households.',
-    //   icon: Users,
-    //   color: 'bg-orange-100',
-    //   borderColor: 'border-orange-500',
-    // },
-    // {
-    //   title: 'Jal Jeevan Mission',
-    //   description: 'Ensuring tap water supply to every household and improving urban drinking water infrastructure.',
-    //   icon: Droplet,
-    //   color: 'bg-cyan-100',
-    //   borderColor: 'border-cyan-500',
-    // },
+    {
+      title: 'Chief Minister Awas Yojana',
+      description: 'Providing affordable pucca houses to eligible urban families under an inclusive development mission.',
+      icon: Home,
+      color: 'bg-blue-100',
+      borderColor: 'border-blue-500',
+      link: 'https://upcmo.up.nic.in/'
+    },
+   
   ]
 
   return (
@@ -69,7 +66,9 @@ export default function Schemes() {
                       {scheme.description}
                     </p>
                     <a
-                      href="#"
+                      href={scheme.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 text-blue-700 font-semibold hover:text-blue-900 transition"
                     >
                       Know More

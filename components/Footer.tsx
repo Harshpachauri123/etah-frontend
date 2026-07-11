@@ -94,6 +94,7 @@ export default function Footer() {
         <p>
           &copy; 2024 Nagar Palika Parishad, Etah. All rights reserved. | Official
           Government Website
+          Last Updated: {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
         </p>
       </div>
     </footer>
