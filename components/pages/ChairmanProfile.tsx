@@ -155,14 +155,6 @@ export default function ChairmanProfile() {
               </p>
             </div>
 
-            {/* Grievance Button */}
-            <button
-            suppressHydrationWarning
-              className="w-full bg-red-600 text-white py-4 rounded-lg font-semibold hover:bg-red-700 transition text-center flex items-center justify-center gap-2">
-              <AlertCircle className="w-5 h-5" />
-              Public Grievance
-            </button>
-
             {/* Vision 2026 Grid */}
             <div>
               <h4 className="font-bold text-gray-900 mb-4">Vision 2026</h4>
