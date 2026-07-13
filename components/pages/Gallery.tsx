@@ -77,6 +77,7 @@ export default function Gallery() {
           <div className="flex flex-wrap gap-2 bg-white/10 p-1.5 rounded-xl backdrop-blur-sm self-start md:self-center">
             {filters.map((filter) => (
               <button
+                suppressHydrationWarning
                 key={filter}
                 type="button"
                 onClick={() => setActiveFilter(filter)}
