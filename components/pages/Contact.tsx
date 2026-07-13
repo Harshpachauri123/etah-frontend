@@ -121,7 +121,7 @@ export default function Contact() {
                   Full Name *
                 </label>
                 <input
-                  suppressContentEditableWarning
+                  suppressHydrationWarning
                   type="text"
                   name="name"
                   value={formData.name}
