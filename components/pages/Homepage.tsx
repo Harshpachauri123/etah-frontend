@@ -38,6 +38,25 @@ export const NagarPalikaServicesPortal: React.FC = () => {
 
   // --- Portals Database mapped directly to your Official S3WAAS Image Links ---
   const governmentPortals = [
+ {
+      imgUrl: "https://tse4.mm.bing.net/th/id/OIP.cmWC0sWBy4tCsvptDLv6mwHaE8?r=0&pid=Api&h=220&P=0", // GeM Official S3WAAS Logo Link
+      siteUrl: "https://gem.gov.in/",
+      title: "GeM Portal",
+      tagline: "Govt e-Marketplace",
+      bgClass: "from-amber-50/80 to-yellow-50/30 border-amber-300 hover:border-amber-600",
+      badgeColor: "bg-amber-700",
+      glowColor: "hover:shadow-amber-100"
+    },
+  {
+      imgUrl: "https://d16kg6xo62zbe.cloudfront.net/site-picture/463x256/e/etender.up.nic.in.png", // eProcurement/NIC Official Asset Link
+      siteUrl: "https://etender.up.nic.in/nicgep/app",
+      title: "eTender UP",
+      tagline: "e-Procurement System",
+      bgClass: "from-teal-50/70 to-cyan-50/20 border-teal-200 hover:border-teal-600",
+      badgeColor: "bg-teal-600",
+      glowColor: "hover:shadow-teal-100"
+    },
+  
     {
        imgUrl: "https://cdn.s3waas.gov.in/master/uploads/2017/04/2017053014.png",  // Data Gov Live Link
       siteUrl: "https://data.gov.in/",
