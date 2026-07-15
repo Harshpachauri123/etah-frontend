@@ -19,6 +19,7 @@ export default function NavigationHeader() {
     <header className="w-full bg-white shadow-sm sticky top-0 z-50">
       {/* Main Header */}
       <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-8">
+        
         {/* Logo and Title */}
         <div className="flex items-center gap-3">
           <img src="/logo.png" alt="Nagar Palika Logo" className="w-12 h-12" />
@@ -40,7 +41,7 @@ export default function NavigationHeader() {
             <Link
               key={link.path}
               href={link.path}
-              className={`px-3 py-2 rounded text-sm font-medium transition ${
+              className={`px-3 py-2 rounded text-sm font-medium transition cursor-pointer ${
                 isActive(link.path)
                   ? 'bg-blue-700 text-white'
                   : 'text-gray-700 hover:bg-gray-100'
@@ -61,18 +62,23 @@ export default function NavigationHeader() {
             className="bg-transparent text-sm outline-none w-full"
           />
         </div>
-        {/* Sign Up Button */}
-        <button
-          suppressHydrationWarning
-          className="flex items-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition shrink-0 shadow-sm ">
-          <UserPlus className="w-4 h-4" />
-          <span>Sign Up</span>
-        </button>
+
+        {/* Action Button Section */}
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Simple Standard Next.js Sign Up Link */}
+            <button
+              type="button"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-800"
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>Sign Up</span>
+            </button>
+        </div>
       </div>
 
       {/* Secondary Navbar */}
       <nav className="w-full bg-blue-700 text-white">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-6 text-lg">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-6 text-lg overflow-x-auto whitespace-nowrap">
           {[
             { name: 'About', path: '/about' },
             { name: 'Department', path: '/department' },
@@ -82,11 +88,12 @@ export default function NavigationHeader() {
             { name: 'Events', path: '/events' },
             { name: 'Staff', path: '/staff' },
             { name: 'RtiAct', path: '/rtiact' },
+            { name: 'Property Tax', path: '/propertytax' },
           ].map((link) => (
             <Link
               key={link.path}
               href={link.path}
-              className={`py-3 transition px-2 block ${
+              className={`py-3 transition px-2 block cursor-pointer ${
                 isActive(link.path) ? 'bg-blue-900' : 'hover:bg-blue-800'
               }`}
             >

@@ -20,8 +20,8 @@ export const NagarPalikaServicesPortal: React.FC = () => {
   // --- Official Banners Array using Live S3WAAS and Government Assets ---
   const sliderImages = [
     {
-      url: "https://cbpssubscriber.mygov.in/assets/uploads/juGajmc1gOVBUtt5",
-      alt: "Honorable PM Modi - Mann Ki Baat Platform Initiative",
+      url: "https://cdn.s3waas.gov.in/s30336dcbab05b9d5ad24f4333c7658a0e/uploads/2026/04/17775345344929.png",
+      alt: "Jan gdna 2027",
       link: "https://cbpssubscriber.mygov.in/aff/fr9Ap8608OHWeScK"
     },
     {
