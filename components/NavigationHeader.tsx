@@ -66,8 +66,8 @@ export default function NavigationHeader() {
         {/* Action Button Section */}
         <div className="flex shrink-0 items-center gap-2">
           {/* Simple Standard Next.js Sign Up Link */}
-            <button
-              type="button"
+          <button
+            suppressHydrationWarning
               className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-800"
             >
               <UserPlus className="h-4 w-4" />

@@ -1,17 +1,19 @@
+
+
 import { z } from "zod";
 
-// Contact form se backend ko bheja jane wala data
+// data is sent to backend from contact form
 export const createContactSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, " 2 characters"),
-
+    .min(2, "2 characters"),
+  
   email: z
     .string()
     .trim()
-    .email("Valid email address "),
-
+    .email("valid email address"),
+  
   phone: z
     .string()
     .trim()
@@ -19,27 +21,27 @@ export const createContactSchema = z.object({
       /^[6-9]\d{9}$/,
       "Valid 10-digit mobile number "
     ),
-
   subject: z
     .string()
     .trim()
-    .min(3, " 3 characters "),
-
+    .min(3, "3 character"),
+  
   message: z
     .string()
     .trim()
-    .min(2, " 2 "),
+    .min(2, "2"),
+  
 });
 
-// Backend se admin dashboard me aane wala contact
+// contact is coming to admin dashbaord form backend
+
 export const contactSchema = createContactSchema.extend({
   id: z.number().int().positive(),
 });
+//  data type of contact form
+export type CreateContactData = z.infer<typeof createContactSchema>;
 
-// Contact form ke data ka type
-export type CreateContactData = z.infer<
-  typeof createContactSchema
->;
+// data type of admin table
 
-// Admin table ke data ka type
 export type Contact = z.infer<typeof contactSchema>;
+

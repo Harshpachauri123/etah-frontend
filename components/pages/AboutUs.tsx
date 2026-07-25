@@ -75,6 +75,7 @@ export default function AboutUs() {
               <div className="space-y-3">
                 {departments.map((dept) => (
                   <button
+                    suppressHydrationWarning
                     key={dept.id}
                     className="w-full text-left flex items-center gap-3 p-3 rounded hover:bg-blue-50 transition text-gray-700 hover:text-blue-700"
                   >

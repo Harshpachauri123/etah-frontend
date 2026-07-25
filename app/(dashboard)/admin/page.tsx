@@ -1,5 +1,4 @@
 
-
 import Link from "next/link";
 import {
   ArrowRight,
@@ -16,7 +15,7 @@ export default function AdminDashboardPage() {
         {/* Heading */}
         <div className="mb-8">
           <p className="text-sm font-semibold text-blue-600">
-            Etah Nagar Palika Parishad
+            Town Panchayat , Aminagar Sarai, Baghpat
           </p>
 
           <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -27,8 +26,7 @@ export default function AdminDashboardPage() {
             Manage contact submissions and public grievances from here.
           </p>
         </div>
-
-        {/* Stat cards */}
+        {/* Stat card */}
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <AdminStatCard
             title="Total Contacts"
@@ -36,9 +34,7 @@ export default function AdminDashboardPage() {
             description="Contact form submissions"
             icon={MessageSquareText}
             iconClassName="bg-blue-100 text-blue-600"
-          />
-
-          <AdminStatCard
+          /><AdminStatCard
             title="Total Grievances"
             value={18}
             description="Public grievance submissions"

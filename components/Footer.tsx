@@ -42,8 +42,8 @@ export default function Footer() {
             <h4 className="font-bold text-lg mb-4">Quick Links</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="#" className="text-gray-300 hover:text-white transition">
-                  Privacy Policy
+                <a href="/about" className="text-gray-300 hover:text-white transition">
+                  About-Us
                 </a>
               </li>
               <li>
@@ -52,7 +52,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-300 hover:text-white transition">
+                <a href="/rtiact" className="text-gray-300 hover:text-white transition">
                   RTI Information
                 </a>
               </li>
@@ -62,7 +62,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-300 hover:text-white transition">
+                <a href="/contact" className="text-gray-300 hover:text-white transition">
                   Help Desk
                 </a>
               </li>
@@ -92,9 +92,12 @@ export default function Footer() {
 
       <div className="border-t border-blue-800 pt-6 text-center text-sm text-gray-400">
         <p>
-          &copy; 2024 Nagar Palika Parishad, Etah. All rights reserved. | Official
-          Government Website
+          &copy; 2025 Nagar Palika Parishad, Etah. All rights reserved. | Official
+          Government Website 
           Last Updated: {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+        </p>
+        <p>
+          Hosted By - SDV Edutech Pvt. Ltd.
         </p>
       </div>
     </footer>
