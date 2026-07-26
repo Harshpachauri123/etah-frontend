@@ -11,7 +11,7 @@ import {
 } from "@/types/contact";
 
 
-const CONTACT_ENDPOINT = "/api/contact";
+const CONTACT_ENDPOINT = "/contact/";
 
 // POST: naya contact submit karna
 export async function createContact(

@@ -110,3 +110,4 @@ export type CreateGrievanceData = z.infer<
 export type Grievance = z.infer<
   typeof grievanceSchema
 >;
+

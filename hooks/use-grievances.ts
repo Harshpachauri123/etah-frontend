@@ -1,13 +1,15 @@
-
-
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
 import {
   useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+
+import type {
+  CreateGrievanceData,
+  Grievance,
+} from "@/types/public-grievance";
 
 import {
   createGrievance,
@@ -16,11 +18,6 @@ import {
   getGrievanceById,
   updateGrievance,
 } from "@/services/grievance-api";
-
-import type {
-  CreateGrievanceData,
-  Grievance,
-} from "@/types/public-grievance";
 
 export const grievanceQueryKeys = {
   all: ["grievances"] as const,
@@ -31,95 +28,39 @@ export const grievanceQueryKeys = {
 
 /*
  * GET ALL GRIEVANCES
- * Protected API
  */
 export function useGrievances() {
-  const {
-    getToken,
-    isLoaded,
-    isSignedIn,
-  } = useAuth();
-
   return useQuery({
     queryKey: grievanceQueryKeys.all,
-
-    queryFn: async () => {
-      const token = await getToken();
-
-      if (!token) {
-        throw new Error(
-          "Authentication token nahi mila. Admin account se sign in karo."
-        );
-      }
-
-      return getAllGrievances(token);
-    },
-
-    enabled:
-      isLoaded && isSignedIn === true,
-
+    queryFn: getAllGrievances,
     retry: false,
   });
 }
 
 /*
  * GET GRIEVANCE BY ID
- * Protected API
  */
 export function useGrievance(id: number) {
-  const {
-    getToken,
-    isLoaded,
-    isSignedIn,
-  } = useAuth();
-
   return useQuery({
-    queryKey:
-      grievanceQueryKeys.detail(id),
-
-    queryFn: async () => {
-      const token = await getToken();
-
-      if (!token) {
-        throw new Error(
-          "Authentication token nahi mila."
-        );
-      }
-
-      return getGrievanceById(
-        id,
-        token
-      );
-    },
-
-    enabled:
-      isLoaded &&
-      isSignedIn === true &&
-      id > 0,
-
+    queryKey: grievanceQueryKeys.detail(id),
+    queryFn: () => getGrievanceById(id),
+    enabled: id > 0,
     retry: false,
   });
 }
 
 /*
  * CREATE GRIEVANCE
- * Public API — token nahi chahiye
  */
 export function useCreateGrievance() {
-  const queryClient =
-    useQueryClient();
+  const queryClient = useQueryClient();
 
-  return useMutation<
-    Grievance,
-    Error,
-    CreateGrievanceData
-  >({
+  return useMutation<Grievance, Error, CreateGrievanceData>({
     mutationFn: createGrievance,
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey:
-          grievanceQueryKeys.all,
+        queryKey: grievanceQueryKeys.all,
       });
     },
   });
@@ -127,54 +68,25 @@ export function useCreateGrievance() {
 
 /*
  * UPDATE GRIEVANCE
- * Protected API
  */
 export function useUpdateGrievance() {
-  const queryClient =
-    useQueryClient();
-
-  const { getToken } = useAuth();
+  const queryClient = useQueryClient();
 
   return useMutation<
     Grievance,
     Error,
-    {
-      id: number;
-      data: Partial<CreateGrievanceData>;
-    }
+    { id: number; data: Partial<CreateGrievanceData> }
   >({
-    mutationFn: async ({
-      id,
-      data,
-    }) => {
-      const token = await getToken();
+    mutationFn: ({ id, data }) => updateGrievance(id, data),
 
-      if (!token) {
-        throw new Error(
-          "Authentication token nahi mila."
-        );
-      }
-
-      return updateGrievance(
-        id,
-        data,
-        token
-      );
-    },
-
-    onSuccess: async (
-      updatedGrievance
-    ) => {
+    onSuccess: async (updatedGrievance) => {
       queryClient.setQueryData(
-        grievanceQueryKeys.detail(
-          updatedGrievance.id
-        ),
+        grievanceQueryKeys.detail(updatedGrievance.id),
         updatedGrievance
       );
 
       await queryClient.invalidateQueries({
-        queryKey:
-          grievanceQueryKeys.all,
+        queryKey: grievanceQueryKeys.all,
       });
     },
   });
@@ -182,38 +94,16 @@ export function useUpdateGrievance() {
 
 /*
  * DELETE GRIEVANCE
- * Protected API
  */
 export function useDeleteGrievance() {
-  const queryClient =
-    useQueryClient();
+  const queryClient = useQueryClient();
 
-  const { getToken } = useAuth();
-
-  return useMutation<
-    void,
-    Error,
-    number
-  >({
-    mutationFn: async (id) => {
-      const token = await getToken();
-
-      if (!token) {
-        throw new Error(
-          "Authentication token nahi mila."
-        );
-      }
-
-      return deleteGrievance(
-        id,
-        token
-      );
-    },
+  return useMutation<void, Error, number>({
+    mutationFn: (id) => deleteGrievance(id),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey:
-          grievanceQueryKeys.all,
+        queryKey: grievanceQueryKeys.all,
       });
     },
   });
