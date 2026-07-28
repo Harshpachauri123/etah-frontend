@@ -1,4 +1,4 @@
-export type SearchMode = "ward" | "owner " | "property";
+export type SearchMode = "ward" | "owner" | "property";
 
 export interface PropertyTaxBreakdown {
   propertyTax: number;

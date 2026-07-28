@@ -11,6 +11,10 @@ import {
 
 const GRIEVANCE_ENDPOINT = "/publicgrievance/";
 
+type ProtectedApiOptions = {
+  token?: string | null;
+};
+
 // POST: Public grievance submit karna
 export async function createGrievance(
   data: CreateGrievanceData
@@ -28,9 +32,14 @@ export async function createGrievance(
 }
 
 // GET ALL: Saare grievances fetch karna
-export async function getAllGrievances(): Promise<Grievance[]> {
+export async function getAllGrievances(
+  options: ProtectedApiOptions = {}
+): Promise<Grievance[]> {
   const response = await apiRequest<unknown>(
-    GRIEVANCE_ENDPOINT
+    GRIEVANCE_ENDPOINT,
+    {
+      token: options.token,
+    }
   );
 
   return z.array(grievanceSchema).parse(response);
@@ -38,10 +47,14 @@ export async function getAllGrievances(): Promise<Grievance[]> {
 
 // GET BY ID: Single grievance fetch karna
 export async function getGrievanceById(
-  id: number
+  id: number,
+  options: ProtectedApiOptions = {}
 ): Promise<Grievance> {
   const response = await apiRequest<unknown>(
-    `${GRIEVANCE_ENDPOINT}${id}`
+    `${GRIEVANCE_ENDPOINT}${id}`,
+    {
+      token: options.token,
+    }
   );
 
   return grievanceSchema.parse(response);
@@ -50,27 +63,29 @@ export async function getGrievanceById(
 // PUT / PATCH: Grievance update karna
 export async function updateGrievance(
   id: number,
-  data: Partial<CreateGrievanceData>
-): Promise<Grievance> {
-  const response = await apiRequest<unknown>(
+  data: Partial<CreateGrievanceData>,
+  options: ProtectedApiOptions = {}
+): Promise<void> {
+  await apiRequest<void>(
     `${GRIEVANCE_ENDPOINT}${id}`,
     {
       method: "PUT",
       body: JSON.stringify(data),
+      token: options.token,
     }
   );
-
-  return grievanceSchema.parse(response);
 }
 
 // DELETE: Grievance delete karna
 export async function deleteGrievance(
-  id: number
+  id: number,
+  options: ProtectedApiOptions = {}
 ): Promise<void> {
   await apiRequest<void>(
     `${GRIEVANCE_ENDPOINT}${id}`,
     {
       method: "DELETE",
+      token: options.token,
     }
   );
 }

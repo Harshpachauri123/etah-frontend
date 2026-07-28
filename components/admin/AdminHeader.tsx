@@ -1,10 +1,26 @@
 
+"use client";
+
+import { UserButton, useUser } from "@clerk/nextjs";
 import {
   Bell,
-  UserCircle,
 } from "lucide-react";
 
+import { useCurrentUser } from "@/hooks/use-users";
+import { ROLE_LABELS, normalizeRole } from "@/lib/admin-roles";
+
 export default function AdminHeader() {
+  const { user } = useUser();
+  const { data: currentUser } = useCurrentUser();
+
+  const displayName =
+    currentUser?.name ||
+    user?.fullName ||
+    user?.primaryEmailAddress?.emailAddress ||
+    "Admin User";
+
+  const role = normalizeRole(currentUser?.role);
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
       <div className="flex h-20 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -29,17 +45,22 @@ export default function AdminHeader() {
             <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500" />
           </button>
 
-          {/* Temporary admin profile */}
           <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2">
-            <UserCircle className="h-9 w-9 text-blue-600" />
+            <UserButton
+              appearance={{
+                elements: {
+                  avatarBox: "h-9 w-9",
+                },
+              }}
+            />
 
             <div className="hidden sm:block">
               <p className="text-sm font-semibold text-slate-900">
-                Admin User
+                {displayName}
               </p>
 
               <p className="text-xs text-slate-500">
-                Administrator
+                {ROLE_LABELS[role]}
               </p>
             </div>
           </div>

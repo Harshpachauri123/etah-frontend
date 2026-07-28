@@ -63,6 +63,7 @@ export default function PropertySearchForm({
       <div className="border-b border-slate-200 bg-slate-50 p-3">
         <div className="grid gap-2 md:grid-cols-3">
           <button
+            suppressHydrationWarning
             type="button"
             onClick={() => onModeChange("ward")}
             className={getTabClass("ward")}
@@ -82,8 +83,8 @@ export default function PropertySearchForm({
 
           <button
             type="button"
-            onClick={() => onModeChange("owner ")}
-            className={getTabClass("owner ")}
+            onClick={() => onModeChange("owner")}
+            className={getTabClass("owner")}
           >
             <UserRound className="h-4 w-4" />
             Owner Name / Mobile No.

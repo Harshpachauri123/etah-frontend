@@ -4,10 +4,19 @@
 
 import { MessageSquareText } from "lucide-react";
 
+import AdminAccessDenied from "@/components/admin/AdminAccessDenied";
 import ContactTable from "@/components/admin/contacts/Contact-Table";
 import { useContacts } from "@/hooks/use-contacts";
+import { useCurrentUser } from "@/hooks/use-users";
+import { hasPermission } from "@/lib/admin-roles";
 
 export default function AdminContactsPage() {
+  const { data: currentUser } = useCurrentUser();
+  const canReadContacts = hasPermission(
+    currentUser?.role,
+    "contact:read"
+  );
+
   const {
     data: contacts = [],
     isLoading,
@@ -15,7 +24,15 @@ export default function AdminContactsPage() {
     error,
     refetch,
     isFetching,
-  } = useContacts();
+  } = useContacts({
+    enabled: canReadContacts,
+  });
+
+  if (currentUser && !canReadContacts) {
+    return (
+      <AdminAccessDenied description="Your role does not have contact:read permission." />
+    );
+  }
 
   return (
     <main className="p-4 sm:p-6 lg:p-8">

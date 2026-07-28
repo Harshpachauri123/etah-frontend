@@ -1,3 +1,5 @@
+
+
 "use client";
 
 import {
@@ -5,6 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useAuth } from "@clerk/nextjs";
 
 import type {
   CreateGrievanceData,
@@ -26,13 +29,47 @@ export const grievanceQueryKeys = {
     ["grievances", "detail", id] as const,
 };
 
+type AdminQueryOptions = {
+  enabled?: boolean;
+};
+
+async function requireClerkToken(
+  getToken: (
+    options?: { skipCache?: boolean }
+  ) => Promise<string | null>
+) {
+  const token = await getToken({
+    skipCache: true,
+  });
+
+  if (!token) {
+    throw new Error(
+      "Clerk session token nahi mila. Please dobara sign in karo."
+    );
+  }
+
+  return token;
+}
+
 /*
  * GET ALL GRIEVANCES
  */
-export function useGrievances() {
+export function useGrievances(
+  options: AdminQueryOptions = {}
+) {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+
   return useQuery({
     queryKey: grievanceQueryKeys.all,
-    queryFn: getAllGrievances,
+    queryFn: async () => {
+      const token = await requireClerkToken(getToken);
+
+      return getAllGrievances({ token });
+    },
+    enabled:
+      (options.enabled ?? true) &&
+      isLoaded &&
+      !!isSignedIn,
     retry: false,
   });
 }
@@ -41,10 +78,16 @@ export function useGrievances() {
  * GET GRIEVANCE BY ID
  */
 export function useGrievance(id: number) {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+
   return useQuery({
     queryKey: grievanceQueryKeys.detail(id),
-    queryFn: () => getGrievanceById(id),
-    enabled: id > 0,
+    queryFn: async () => {
+      const token = await requireClerkToken(getToken);
+
+      return getGrievanceById(id, { token });
+    },
+    enabled: id > 0 && isLoaded && !!isSignedIn,
     retry: false,
   });
 }
@@ -71,22 +114,26 @@ export function useCreateGrievance() {
  */
 export function useUpdateGrievance() {
   const queryClient = useQueryClient();
+  const { getToken } = useAuth();
 
   return useMutation<
-    Grievance,
+    void,
     Error,
     { id: number; data: Partial<CreateGrievanceData> }
   >({
-    mutationFn: ({ id, data }) => updateGrievance(id, data),
+    mutationFn: async ({ id, data }) => {
+      const token = await requireClerkToken(getToken);
 
-    onSuccess: async (updatedGrievance) => {
-      queryClient.setQueryData(
-        grievanceQueryKeys.detail(updatedGrievance.id),
-        updatedGrievance
-      );
+      return updateGrievance(id, data, { token });
+    },
 
+    onSuccess: async (_result, variables) => {
       await queryClient.invalidateQueries({
         queryKey: grievanceQueryKeys.all,
+      });
+
+      await queryClient.invalidateQueries({
+        queryKey: grievanceQueryKeys.detail(variables.id),
       });
     },
   });
@@ -97,9 +144,14 @@ export function useUpdateGrievance() {
  */
 export function useDeleteGrievance() {
   const queryClient = useQueryClient();
+  const { getToken } = useAuth();
 
   return useMutation<void, Error, number>({
-    mutationFn: (id) => deleteGrievance(id),
+    mutationFn: async (id) => {
+      const token = await requireClerkToken(getToken);
+
+      return deleteGrievance(id, { token });
+    },
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({

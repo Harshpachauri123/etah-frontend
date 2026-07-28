@@ -4,14 +4,15 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Contact } from "@/types/contact";
+import ContactActions from "./Contact-Actions";
 
 export const contactColumns: ColumnDef<Contact>[] = [
   {
-    accessorKey: "id",
-    header: "ID",
+    id: "serial",
+    header: "S.No.",
     cell: ({ row }) => (
       <span className="font-semibold text-slate-700">
-        {row.original.id}
+        {row.index + 1}
       </span>
     ),
   },
@@ -61,6 +62,13 @@ export const contactColumns: ColumnDef<Contact>[] = [
       >
         {row.original.message}
       </p>
+    ),
+  },
+  {
+    id: "actions",
+    header: "Actions",
+    cell: ({ row }) => (
+      <ContactActions contact={row.original} />
     ),
   },
 ];

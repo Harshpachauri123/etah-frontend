@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ExternalLink,
+  KeyRound,
   LayoutDashboard,
   MessageSquareText,
   ShieldCheck,
   TriangleAlert,
+  UsersRound,
 } from "lucide-react";
 
 const sidebarLinks = [
@@ -25,6 +27,16 @@ const sidebarLinks = [
     title: "Public Grievances",
     href: "/admin/grievances",
     icon: TriangleAlert,
+  },
+  {
+    title: "Signup Users",
+    href: "/admin/users",
+    icon: UsersRound,
+  },
+  {
+    title: "Roles & Permissions",
+    href: "/admin/roles",
+    icon: KeyRound,
   },
 ];
 

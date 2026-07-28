@@ -27,7 +27,7 @@ export const createGrievanceSchema = z.object({
       "Mobile number cannot exceed 20 characters"
     )
     .regex(
-      /^[6-9]\d{9}$/,
+      /^[1-9]\d{9}$/,
       "Please enter a valid 10-digit mobile number"
     ),
 
@@ -86,14 +86,59 @@ export const createGrievanceSchema = z.object({
 /*
  * Backend se grievance create hone ke baad
  * id ke saath complete response aayega.
+ * Admin table ke liye backend response tolerant rakha hai,
+ * taaki purane/blank records poori table ko fail na karein.
  */
-export const grievanceSchema =
-  createGrievanceSchema.extend({
+const backendString = z.preprocess(
+  value => {
+    if (value === null || value === undefined) {
+      return "";
+    }
+
+    return String(value);
+  },
+  z.string().trim()
+);
+
+export const grievanceSchema = z.preprocess(
+  value => {
+    if (
+      typeof value !== "object" ||
+      value === null
+    ) {
+      return value;
+    }
+
+    const record = value as Record<string, unknown>;
+
+    return {
+      ...record,
+      full_name:
+        record.full_name ?? record.name ?? "",
+      mobile_number:
+        record.mobile_number ?? record.phone ?? "",
+      municipal_ward:
+        record.municipal_ward ?? record.ward ?? "",
+    };
+  },
+  z.object({
     id: z
+      .coerce
       .number()
       .int()
       .positive(),
-  });
+
+    full_name: backendString,
+    mobile_number: backendString,
+    email: backendString,
+    complaint_category: backendString,
+    municipal_ward: backendString,
+    incident_address: backendString,
+    description: backendString,
+    created_at: backendString.optional(),
+    updated_at: backendString.optional(),
+  })
+);
 
 /*
  * POST request ka type.
@@ -110,4 +155,3 @@ export type CreateGrievanceData = z.infer<
 export type Grievance = z.infer<
   typeof grievanceSchema
 >;
-

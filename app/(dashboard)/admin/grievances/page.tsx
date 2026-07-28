@@ -2,17 +2,34 @@
 
 "use client";
 
+import AdminAccessDenied from "@/components/admin/AdminAccessDenied";
 import { useGrievances } from "@/hooks/use-grievances";
 import GrievanceTable from "@/components/admin/grievances/Grievance-Table";
+import { useCurrentUser } from "@/hooks/use-users";
+import { hasPermission } from "@/lib/admin-roles";
 
 export default function AdminGrievancesPage() {
+  const { data: currentUser } = useCurrentUser();
+  const canReadGrievances = hasPermission(
+    currentUser?.role,
+    "grievance:read"
+  );
+
   const {
     data: grievances = [],
     isLoading,
     isError,
     error,
     refetch,
-  } = useGrievances();
+  } = useGrievances({
+    enabled: canReadGrievances,
+  });
+
+  if (currentUser && !canReadGrievances) {
+    return (
+      <AdminAccessDenied description="Your role does not have grievance:read permission." />
+    );
+  }
 
   if (isLoading) {
     return (
