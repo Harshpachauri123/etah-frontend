@@ -121,7 +121,7 @@ export async function apiRequest<T>(
     });
 
     throw new Error(
-      "Backend se connection nahi ho raha. FastAPI server, API URL aur CORS check karo."
+      "Internal Server Error: API request failed"
     );
   }
 

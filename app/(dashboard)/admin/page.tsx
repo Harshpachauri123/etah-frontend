@@ -83,7 +83,7 @@ export default function AdminDashboardPage() {
         {/* Heading */}
         <div className="mb-8">
           <p className="text-sm font-semibold text-blue-600">
-            Town Panchayat , Aminagar Sarai, Baghpat
+            Nagar Palika Parishad, Etah
           </p>
 
           <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">

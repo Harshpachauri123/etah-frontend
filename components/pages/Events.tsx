@@ -73,7 +73,7 @@ export default function Events() {
           Events & News
         </h1>
         <p className="text-gray-500 text-sm md:text-base mt-2">
-          Latest updates and public activities from Nagar Panchayat Mainpuri.
+          Latest updates and public activities from Nagar Palika Parishad, Etah.
         </p>
       </section>
 
