@@ -5,7 +5,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 
 import { useCurrentUser } from "@/hooks/use-users";
-import { isAdminRole } from "@/lib/admin-roles";
+import { isDashboardRole } from "@/lib/admin-roles";
 
 export default function AuthRedirectPage() {
   const router = useRouter();
@@ -30,7 +30,7 @@ export default function AuthRedirectPage() {
 
     if (currentUser) {
       router.replace(
-        isAdminRole(currentUser.role)
+        isDashboardRole(currentUser.role)
           ? "/admin"
           : "/"
       );

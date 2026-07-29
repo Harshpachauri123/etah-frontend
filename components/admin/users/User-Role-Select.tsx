@@ -11,9 +11,10 @@ import {
   useCurrentUser,
   useUpdateUser,
 } from "@/hooks/use-users";
+import { useRoles } from "@/hooks/use-rbac";
 import {
-  ADMIN_ROLES,
   ROLE_LABELS,
+  getUserRoleOptions,
   hasPermission,
   normalizeRole,
 } from "@/lib/admin-roles";
@@ -33,11 +34,20 @@ export default function UserRoleSelect({
   const currentRole = normalizeRole(user.role);
   const canUpdateRole = hasPermission(
     currentUser?.role,
-    "user:update"
+    "users.update"
   );
+  const { data: roles = [] } = useRoles({
+    enabled: canUpdateRole,
+  });
+  const roleOptions = getUserRoleOptions(roles);
+  const currentRoleLabel =
+    roleOptions.find(
+      roleOption => roleOption.key === user.role
+    )?.label ??
+    (user.role || ROLE_LABELS[currentRole]);
 
   async function handleRoleChange(role: string) {
-    if (!canUpdateRole || role === currentRole) {
+    if (!canUpdateRole || role === user.role) {
       setIsOpen(false);
       return;
     }
@@ -78,7 +88,7 @@ export default function UserRoleSelect({
             : "You do not have permission to update users"
         }
       >
-        <span>{ROLE_LABELS[currentRole]}</span>
+        <span>{currentRoleLabel}</span>
 
         {updateUserMutation.isPending ? (
           <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
@@ -89,18 +99,18 @@ export default function UserRoleSelect({
 
       {isOpen && (
         <div className="absolute left-0 top-full z-40 mt-2 w-40 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-          {ADMIN_ROLES.map(roleOption => (
+          {roleOptions.map(roleOption => (
             <button
-              key={roleOption}
+              key={roleOption.key}
               type="button"
               onClick={() =>
-                handleRoleChange(roleOption)
+                handleRoleChange(roleOption.key)
               }
               className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
             >
-              <span>{ROLE_LABELS[roleOption]}</span>
+              <span>{roleOption.label}</span>
 
-              {currentRole === roleOption && (
+              {user.role === roleOption.key && (
                 <Check className="h-4 w-4" />
               )}
             </button>

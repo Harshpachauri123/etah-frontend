@@ -1,18 +1,22 @@
 "use client";
 
+import type { FormEvent, ReactNode } from "react";
 import {
-  FormEvent,
+  useEffect,
   useMemo,
   useState,
 } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
   Check,
   KeyRound,
+  LoaderCircle,
   MessageSquareText,
   Plus,
   Save,
   Search,
   ShieldCheck,
+  Trash2,
   TriangleAlert,
   UsersRound,
   X,
@@ -22,174 +26,52 @@ import AdminAccessDenied from "@/components/admin/AdminAccessDenied";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  useCreateRole,
+  useDeleteRole,
+  usePermissions,
+  useRoles,
+  useUpdateRole,
+  useUpdateRolePermissions,
+} from "@/hooks/use-rbac";
 import { useCurrentUser } from "@/hooks/use-users";
 import { hasPermission } from "@/lib/admin-roles";
+import type {
+  Permission as RbacPermission,
+  Role,
+} from "@/types/rbac";
 
-type PermissionGroupKey =
-  | "contacts"
-  | "grievances"
-  | "roles"
-  | "users";
-
-type Permission = {
-  key: string;
-  title: string;
-  description: string;
-  group: PermissionGroupKey;
+const groupIcons: Record<string, LucideIcon> = {
+  contacts: MessageSquareText,
+  grievances: TriangleAlert,
+  roles: KeyRound,
+  permissions: ShieldCheck,
+  users: UsersRound,
 };
 
-type Role = {
-  key: string;
-  name: string;
-  description: string;
-  system: boolean;
-  iconClassName: string;
-  permissions: string[];
+const groupTitles: Record<string, string> = {
+  contacts: "Contact Submissions",
+  grievances: "Public Grievances",
+  roles: "Roles & Permissions",
+  permissions: "Permission Settings",
+  users: "Users",
 };
 
-const permissionGroups: {
-  key: PermissionGroupKey;
-  title: string;
-  icon: typeof MessageSquareText;
-}[] = [
-  {
-    key: "contacts",
-    title: "Contact Submissions",
-    icon: MessageSquareText,
-  },
-  {
-    key: "grievances",
-    title: "Public Grievances",
-    icon: TriangleAlert,
-  },
-  {
-    key: "roles",
-    title: "Roles & Permissions",
-    icon: KeyRound,
-  },
-  {
-    key: "users",
-    title: "Users",
-    icon: UsersRound,
-  },
+const roleToneClasses = [
+  "bg-blue-600 text-white",
+  "bg-rose-500 text-white",
+  "bg-sky-500 text-white",
+  "bg-violet-500 text-white",
+  "bg-emerald-500 text-white",
 ];
 
-const permissions: Permission[] = [
-  {
-    key: "contact:delete",
-    title: "Delete contacts",
-    description: "Remove contact submissions",
-    group: "contacts",
-  },
-  {
-    key: "contact:read",
-    title: "View contacts",
-    description: "Open contact submission records",
-    group: "contacts",
-  },
-  {
-    key: "contact:update",
-    title: "Update contact status",
-    description: "Edit contact submission details",
-    group: "contacts",
-  },
-  {
-    key: "grievance:delete",
-    title: "Delete grievances",
-    description: "Remove public grievance records",
-    group: "grievances",
-  },
-  {
-    key: "grievance:read",
-    title: "View grievances",
-    description: "Open public grievance records",
-    group: "grievances",
-  },
-  {
-    key: "grievance:update",
-    title: "Update grievance status",
-    description: "Edit grievance details",
-    group: "grievances",
-  },
-  {
-    key: "role:create",
-    title: "Create roles",
-    description: "Add custom access roles",
-    group: "roles",
-  },
-  {
-    key: "role:read",
-    title: "View roles",
-    description: "Open role and permission settings",
-    group: "roles",
-  },
-  {
-    key: "role:update-permissions",
-    title: "Edit role permissions",
-    description: "Change allowed operations",
-    group: "roles",
-  },
-  {
-    key: "user:delete",
-    title: "Delete users",
-    description: "Remove signed-up users",
-    group: "users",
-  },
-  {
-    key: "user:read",
-    title: "View signed-up users",
-    description: "Open Clerk webhook users",
-    group: "users",
-  },
-  {
-    key: "user:update",
-    title: "Update users",
-    description: "Edit user role and profile data",
-    group: "users",
-  },
-];
-
-const allPermissionKeys =
-  permissions.map(permission => permission.key);
-
-const initialRoles: Role[] = [
-  {
-    key: "admin",
-    name: "Administrator",
-    description: "Full dashboard access with every available operation.",
-    system: true,
-    iconClassName: "bg-rose-500 text-white",
-    permissions: allPermissionKeys,
-  },
-  {
-    key: "head_clerk",
-    name: "Head Clerk",
-    description: "Can review and update contacts and grievances.",
-    system: true,
-    iconClassName: "bg-blue-600 text-white",
-    permissions: [
-      "contact:read",
-      "contact:update",
-      "grievance:read",
-      "grievance:update",
-      "role:read",
-      "role:update-permissions",
-      "user:read",
-    ],
-  },
-  {
-    key: "computer_operator",
-    name: "Computer Operator",
-    description: "Can view citizen records and support routine desk work.",
-    system: true,
-    iconClassName: "bg-sky-500 text-white",
-    permissions: [
-      "contact:read",
-      "grievance:read",
-      "user:read",
-    ],
-  },
-];
+function formatTitle(value: string) {
+  return value
+    .replace(/[._-]+/g, " ")
+    .replace(/\b\w/g, letter =>
+      letter.toUpperCase()
+    );
+}
 
 function createRoleKey(
   roleName: string,
@@ -215,13 +97,60 @@ function createRoleKey(
   return nextKey;
 }
 
+function getPermissionKeys(role?: Role) {
+  return role?.permissions.map(
+    permission => permission.key
+  ) ?? [];
+}
+
+function getPermissionSignature(keys: string[]) {
+  return [...keys].sort().join("|");
+}
+
+function getRoleIconClassName(
+  role: Role,
+  index: number
+) {
+  if (role.key === "admin") {
+    return "bg-rose-500 text-white";
+  }
+
+  if (
+    role.key.includes("clerk") ||
+    role.key === "head_clerk"
+  ) {
+    return "bg-blue-600 text-white";
+  }
+
+  if (
+    role.key.includes("operator") ||
+    role.key === "computer_operator"
+  ) {
+    return "bg-sky-500 text-white";
+  }
+
+  if (role.key === "user") {
+    return "bg-slate-500 text-white";
+  }
+
+  return roleToneClasses[
+    index % roleToneClasses.length
+  ];
+}
+
+function getPermissionTitle(
+  permission: RbacPermission
+) {
+  return permission.label || formatTitle(permission.key);
+}
+
+function getGroupTitle(group: string) {
+  return groupTitles[group] ?? formatTitle(group);
+}
+
 export default function AdminRolesPage() {
-  const [roles, setRoles] =
-    useState<Role[]>(initialRoles);
-  const [
-    selectedRoleKey,
-    setSelectedRoleKey,
-  ] = useState("head_clerk");
+  const [selectedRoleId, setSelectedRoleId] =
+    useState<number | null>(null);
   const [searchValue, setSearchValue] =
     useState("");
   const [showCreateRole, setShowCreateRole] =
@@ -232,30 +161,107 @@ export default function AdminRolesPage() {
     newRoleDescription,
     setNewRoleDescription,
   ] = useState("");
+  const [editRoleName, setEditRoleName] =
+    useState("");
+  const [
+    editRoleDescription,
+    setEditRoleDescription,
+  ] = useState("");
+  const [
+    draftPermissionKeys,
+    setDraftPermissionKeys,
+  ] = useState<string[]>([]);
   const [saveMessage, setSaveMessage] =
     useState("");
-  const { data: currentUser } = useCurrentUser();
+
+  const currentUserQuery = useCurrentUser();
+  const { data: currentUser } = currentUserQuery;
   const canReadRoles = hasPermission(
     currentUser?.role,
-    "role:read"
+    "roles.read"
+  );
+  const canReadPermissions = hasPermission(
+    currentUser?.role,
+    "permissions.read"
   );
   const canCreateRole = hasPermission(
     currentUser?.role,
-    "role:create"
+    "roles.create"
+  );
+  const canUpdateRole = hasPermission(
+    currentUser?.role,
+    "roles.update"
+  );
+  const canDeleteRole = hasPermission(
+    currentUser?.role,
+    "roles.delete"
   );
   const canUpdatePermissions = hasPermission(
     currentUser?.role,
-    "role:update-permissions"
+    "roles.permissions.update"
   );
+
+  const rolesQuery = useRoles({
+    enabled: canReadRoles,
+  });
+  const permissionsQuery = usePermissions({
+    enabled: canReadRoles && canReadPermissions,
+  });
+
+  const createRoleMutation = useCreateRole();
+  const updateRoleMutation = useUpdateRole();
+  const deleteRoleMutation = useDeleteRole();
+  const updatePermissionsMutation =
+    useUpdateRolePermissions();
+
+  const roles = rolesQuery.data ?? [];
+  const permissions = permissionsQuery.data ?? [];
 
   const selectedRole =
-    roles.find(role => role.key === selectedRoleKey) ??
+    roles.find(role => role.id === selectedRoleId) ??
     roles[0];
+  const selectedPermissionSignature =
+    getPermissionSignature(
+      getPermissionKeys(selectedRole)
+    );
 
-  const selectedPermissions = useMemo(
-    () => new Set(selectedRole.permissions),
-    [selectedRole.permissions]
-  );
+  useEffect(() => {
+    if (roles.length === 0) {
+      setSelectedRoleId(null);
+      return;
+    }
+
+    const selectedRoleExists = roles.some(
+      role => role.id === selectedRoleId
+    );
+
+    if (!selectedRoleExists) {
+      setSelectedRoleId(roles[0].id);
+    }
+  }, [roles, selectedRoleId]);
+
+  useEffect(() => {
+    if (!selectedRole) {
+      setDraftPermissionKeys([]);
+      setEditRoleName("");
+      setEditRoleDescription("");
+      return;
+    }
+
+    setDraftPermissionKeys(
+      getPermissionKeys(selectedRole)
+    );
+    setEditRoleName(selectedRole.name);
+    setEditRoleDescription(
+      selectedRole.description ?? ""
+    );
+    setSaveMessage("");
+  }, [
+    selectedRole?.id,
+    selectedRole?.name,
+    selectedRole?.description,
+    selectedPermissionSignature,
+  ]);
 
   const normalizedSearch =
     searchValue.trim().toLowerCase();
@@ -269,7 +275,7 @@ export default function AdminRolesPage() {
       return [
         role.name,
         role.key,
-        role.description,
+        role.description ?? "",
       ]
         .join(" ")
         .toLowerCase()
@@ -284,7 +290,7 @@ export default function AdminRolesPage() {
 
     return permissions.filter(permission => {
       return [
-        permission.title,
+        permission.label,
         permission.key,
         permission.description,
         permission.group,
@@ -293,11 +299,29 @@ export default function AdminRolesPage() {
         .toLowerCase()
         .includes(normalizedSearch);
     });
-  }, [normalizedSearch]);
+  }, [normalizedSearch, permissions]);
 
-  function getGroupPermissions(
-    groupKey: PermissionGroupKey
-  ) {
+  const permissionGroups = useMemo(() => {
+    const groupKeys = Array.from(
+      new Set(permissions.map(permission => permission.group))
+    );
+
+    return groupKeys.map(groupKey => ({
+      key: groupKey,
+      title: getGroupTitle(groupKey),
+      icon: groupIcons[groupKey] ?? ShieldCheck,
+    }));
+  }, [permissions]);
+
+  const selectedPermissions = useMemo(
+    () => new Set(draftPermissionKeys),
+    [draftPermissionKeys]
+  );
+  const hasDraftChanges =
+    selectedRolePermissionSignature(selectedRole) !==
+    getPermissionSignature(draftPermissionKeys);
+
+  function getGroupPermissions(groupKey: string) {
     return filteredPermissions.filter(
       permission => permission.group === groupKey
     );
@@ -305,50 +329,47 @@ export default function AdminRolesPage() {
 
   function getRolePermissionCount(
     role: Role,
-    groupKey?: PermissionGroupKey
+    groupKey?: string
   ) {
+    const rolePermissionKeys =
+      getPermissionKeys(role);
+
     if (!groupKey) {
-      return role.permissions.length;
+      return rolePermissionKeys.length;
     }
 
     const groupPermissionKeys = permissions
       .filter(permission => permission.group === groupKey)
       .map(permission => permission.key);
 
-    return role.permissions.filter(permissionKey =>
+    return rolePermissionKeys.filter(permissionKey =>
       groupPermissionKeys.includes(permissionKey)
     ).length;
   }
 
   function togglePermission(permissionKey: string) {
-    if (!canUpdatePermissions) {
+    if (
+      !selectedRole ||
+      selectedRole.is_system ||
+      !canUpdatePermissions
+    ) {
       return;
     }
 
     setSaveMessage("");
 
-    setRoles(previousRoles =>
-      previousRoles.map(role => {
-        if (role.key !== selectedRole.key) {
-          return role;
-        }
+    setDraftPermissionKeys(previousKeys => {
+      if (previousKeys.includes(permissionKey)) {
+        return previousKeys.filter(
+          item => item !== permissionKey
+        );
+      }
 
-        const hasPermission =
-          role.permissions.includes(permissionKey);
-
-        return {
-          ...role,
-          permissions: hasPermission
-            ? role.permissions.filter(
-                item => item !== permissionKey
-              )
-            : [...role.permissions, permissionKey],
-        };
-      })
-    );
+      return [...previousKeys, permissionKey];
+    });
   }
 
-  function handleCreateRole(
+  async function handleCreateRole(
     event: FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
@@ -363,50 +384,120 @@ export default function AdminRolesPage() {
       return;
     }
 
-    const roleKey = createRoleKey(
-      trimmedName,
-      roles
-    );
+    try {
+      const createdRole =
+        await createRoleMutation.mutateAsync({
+          name: trimmedName,
+          key: createRoleKey(trimmedName, roles),
+          description:
+            newRoleDescription.trim() || undefined,
+          permission_keys: [],
+        });
 
-    const createdRole: Role = {
-      key: roleKey,
-      name: trimmedName,
-      description:
-        newRoleDescription.trim() ||
-        "Custom access role for dashboard users.",
-      system: false,
-      iconClassName: "bg-violet-500 text-white",
-      permissions: ["contact:read", "grievance:read"],
-    };
-
-    setRoles(previousRoles => [
-      ...previousRoles,
-      createdRole,
-    ]);
-    setSelectedRoleKey(roleKey);
-    setNewRoleName("");
-    setNewRoleDescription("");
-    setShowCreateRole(false);
-    setSaveMessage(
-      "New role created locally. Connect backend APIs to persist it."
-    );
+      setSelectedRoleId(createdRole.id);
+      setNewRoleName("");
+      setNewRoleDescription("");
+      setShowCreateRole(false);
+      setSaveMessage("Role created successfully.");
+    } catch {
+      // Mutation error is rendered below the form.
+    }
   }
 
-  function handleSave() {
-    if (!canUpdatePermissions) {
+  async function handleUpdateRoleDetails(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    if (
+      !selectedRole ||
+      selectedRole.is_system ||
+      !canUpdateRole
+    ) {
       return;
     }
 
-    setSaveMessage(
-      "Changes saved in this frontend view. Backend persistence is pending."
+    try {
+      await updateRoleMutation.mutateAsync({
+        id: selectedRole.id,
+        data: {
+          name: editRoleName.trim(),
+          description:
+            editRoleDescription.trim() || undefined,
+        },
+      });
+
+      setSaveMessage("Role details updated.");
+    } catch {
+      // Mutation error is rendered below the form.
+    }
+  }
+
+  async function handleDeleteRole() {
+    if (
+      !selectedRole ||
+      selectedRole.is_system ||
+      !canDeleteRole
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Delete ${selectedRole.name}?`
     );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteRoleMutation.mutateAsync(
+        selectedRole.id
+      );
+
+      setSelectedRoleId(null);
+      setSaveMessage("Role deleted successfully.");
+    } catch {
+      // Mutation error is rendered below the panel.
+    }
+  }
+
+  async function handleSavePermissions() {
+    if (
+      !selectedRole ||
+      selectedRole.is_system ||
+      !canUpdatePermissions ||
+      !hasDraftChanges
+    ) {
+      return;
+    }
+
+    try {
+      await updatePermissionsMutation.mutateAsync({
+        id: selectedRole.id,
+        data: {
+          permission_keys: draftPermissionKeys,
+        },
+      });
+
+      setSaveMessage("Permissions saved successfully.");
+    } catch {
+      // Mutation error is rendered below the panel.
+    }
   }
 
   if (currentUser && !canReadRoles) {
     return (
-      <AdminAccessDenied description="Your role does not have role:read permission." />
+      <AdminAccessDenied description="Your role does not have roles.read permission." />
     );
   }
+
+  const isLoading =
+    currentUserQuery.isLoading ||
+    rolesQuery.isLoading ||
+    permissionsQuery.isLoading;
+  const loadError =
+    rolesQuery.error ?? permissionsQuery.error;
 
   return (
     <main className="p-4 sm:p-6 lg:p-8">
@@ -427,19 +518,28 @@ export default function AdminRolesPage() {
               </h1>
 
               <p className="mt-1 text-sm text-slate-500">
-                Create roles, edit role details, and decide what operations
-                each role can perform.
+                Database roles, permissions, and dashboard access settings.
               </p>
             </div>
           </div>
 
           <Button
             type="button"
-            onClick={handleSave}
-            disabled={!canUpdatePermissions}
+            onClick={handleSavePermissions}
+            disabled={
+              !selectedRole ||
+              selectedRole.is_system ||
+              !canUpdatePermissions ||
+              !hasDraftChanges ||
+              updatePermissionsMutation.isPending
+            }
             className="h-11 rounded-xl bg-blue-600 px-4 text-white hover:bg-blue-700"
           >
-            <Save className="h-4 w-4" />
+            {updatePermissionsMutation.isPending ? (
+              <LoaderCircle className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
             Save changes
           </Button>
         </div>
@@ -450,297 +550,597 @@ export default function AdminRolesPage() {
           </div>
         )}
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-medium text-slate-500">
-              {roles.length} records found
-            </p>
+        {isLoading && (
+          <div className="flex min-h-[420px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
+            <div className="text-center">
+              <LoaderCircle className="mx-auto h-9 w-9 animate-spin text-blue-600" />
 
-            <div className="relative w-full sm:w-96">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-
-              <Input
-                type="search"
-                value={searchValue}
-                onChange={event =>
-                  setSearchValue(event.target.value)
-                }
-                placeholder="Search role or permission"
-                className="h-11 rounded-xl pl-10"
-              />
+              <p className="mt-4 text-sm font-medium text-slate-500">
+                Roles and permissions loading...
+              </p>
             </div>
           </div>
+        )}
 
-          <div className="grid min-h-[620px] lg:grid-cols-[minmax(320px,0.9fr)_minmax(0,1.25fr)]">
-            <aside className="border-b border-slate-200 p-5 lg:border-b-0 lg:border-r">
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-                      <ShieldCheck className="h-5 w-5" />
-                    </div>
+        {!isLoading && loadError && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
+            <h2 className="font-semibold text-red-700">
+              Roles load nahi ho paaye.
+            </h2>
 
-                    <div>
-                      <h2 className="font-bold text-slate-900">
-                        Create role
-                      </h2>
+            <p className="mt-1 text-sm text-red-600">
+              {loadError instanceof Error
+                ? loadError.message
+                : "Something went wrong"}
+            </p>
 
-                      <p className="text-xs font-medium text-slate-500">
-                        Open the form in this panel.
-                      </p>
-                    </div>
-                  </div>
+            <Button
+              type="button"
+              onClick={() => {
+                rolesQuery.refetch();
+                permissionsQuery.refetch();
+              }}
+              className="mt-4 bg-red-600 text-white hover:bg-red-700"
+            >
+              Try Again
+            </Button>
+          </div>
+        )}
 
-                  <Button
-                    type="button"
-                    onClick={() =>
-                      setShowCreateRole(true)
-                    }
-                    disabled={!canCreateRole}
-                    className="h-10 rounded-xl bg-blue-600 px-4 text-white hover:bg-blue-700"
-                  >
-                    <Plus className="h-4 w-4" />
-                    New role
-                  </Button>
-                </div>
+        {!isLoading && !loadError && (
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm font-medium text-slate-500">
+                {roles.length} records found
+              </p>
 
-                {showCreateRole && (
-                  <form
-                    onSubmit={handleCreateRole}
-                    className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-white p-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-bold text-slate-900">
-                        New role details
-                      </p>
+              <div className="relative w-full sm:w-96">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowCreateRole(false)
-                        }
-                        className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                        aria-label="Close create role form"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
+                <Input
+                  type="search"
+                  value={searchValue}
+                  onChange={event =>
+                    setSearchValue(event.target.value)
+                  }
+                  placeholder="Search role or permission"
+                  className="h-11 rounded-xl pl-10"
+                />
+              </div>
+            </div>
 
-                    <div className="grid gap-2">
-                      <Label htmlFor="role-name">
-                        Role name
-                      </Label>
+            <div className="grid min-h-[620px] lg:grid-cols-[minmax(320px,0.9fr)_minmax(0,1.25fr)]">
+              <aside className="border-b border-slate-200 p-5 lg:border-b-0 lg:border-r">
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                        <ShieldCheck className="h-5 w-5" />
+                      </div>
 
-                      <Input
-                        id="role-name"
-                        value={newRoleName}
-                        onChange={event =>
-                          setNewRoleName(
-                            event.target.value
-                          )
-                        }
-                        placeholder="Example: Tax Clerk"
-                      />
-                    </div>
+                      <div>
+                        <h2 className="font-bold text-slate-900">
+                          Create role
+                        </h2>
 
-                    <div className="grid gap-2">
-                      <Label htmlFor="role-description">
-                        Description
-                      </Label>
-
-                      <Input
-                        id="role-description"
-                        value={newRoleDescription}
-                        onChange={event =>
-                          setNewRoleDescription(
-                            event.target.value
-                          )
-                        }
-                        placeholder="Short role purpose"
-                      />
+                        <p className="text-xs font-medium text-slate-500">
+                          Add a database role.
+                        </p>
+                      </div>
                     </div>
 
                     <Button
-                      type="submit"
-                      className="h-10 w-fit rounded-xl bg-slate-900 px-4 text-white hover:bg-blue-700"
-                    >
-                      Create role
-                    </Button>
-                  </form>
-                )}
-              </div>
-
-              <div className="mt-6">
-                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Available Roles ({filteredRoles.length})
-                </p>
-
-                <div className="space-y-3">
-                  {filteredRoles.map(role => {
-                    const isSelected =
-                      role.key === selectedRole.key;
-
-                    return (
-                      <button
-                        key={role.key}
-                        type="button"
-                        onClick={() =>
-                          setSelectedRoleKey(role.key)
-                        }
-                        className={`flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left shadow-sm transition ${
-                          isSelected
-                            ? "border-blue-300 bg-blue-50 ring-1 ring-blue-200"
-                            : "border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50"
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${role.iconClassName}`}
-                          >
-                            <ShieldCheck className="h-5 w-5" />
-                          </div>
-
-                          <div className="min-w-0">
-                            <p className="truncate font-bold text-slate-900">
-                              {role.name}
-                            </p>
-
-                            <p className="truncate text-xs font-medium text-slate-500">
-                              {role.key}
-                            </p>
-                          </div>
-                        </div>
-
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-bold uppercase text-slate-500">
-                          {role.system
-                            ? "System"
-                            : "Custom"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </aside>
-
-            <section className="min-w-0">
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
-                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-                  <div>
-                    <h2 className="text-2xl font-bold">
-                      {selectedRole.name}
-                    </h2>
-
-                    <p className="mt-1 text-sm font-semibold text-blue-100">
-                      key: {selectedRole.key}
-                    </p>
-
-                    <p className="mt-3 max-w-2xl text-sm font-medium text-blue-50">
-                      {selectedRole.description}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <span className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold uppercase">
-                      {getRolePermissionCount(selectedRole)} Permissions
-                    </span>
-
-                    <span className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold uppercase">
-                      {selectedRole.system
-                        ? "System Role"
-                        : "Custom Role"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-5 p-5 sm:p-6">
-                <div className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800">
-                  Select operations to add or remove, then click Save changes.
-                </div>
-
-                {permissionGroups.map(group => {
-                  const groupPermissions =
-                    getGroupPermissions(group.key);
-                  const Icon = group.icon;
-
-                  if (groupPermissions.length === 0) {
-                    return null;
-                  }
-
-                  return (
-                    <PermissionSection
-                      key={group.key}
-                      title={group.title}
-                      icon={Icon}
-                      selectedCount={getRolePermissionCount(
-                        selectedRole,
-                        group.key
-                      )}
-                      totalCount={
-                        permissions.filter(
-                          permission =>
-                            permission.group === group.key
-                        ).length
+                      type="button"
+                      onClick={() =>
+                        setShowCreateRole(true)
                       }
+                      disabled={!canCreateRole}
+                      className="h-10 rounded-xl bg-blue-600 px-4 text-white hover:bg-blue-700"
                     >
-                      {groupPermissions.map(permission => {
-                        const isChecked =
-                          selectedPermissions.has(
-                            permission.key
-                          );
+                      <Plus className="h-4 w-4" />
+                      New role
+                    </Button>
+                  </div>
 
-                        return (
-                          <button
-                            key={permission.key}
-                            type="button"
-                            disabled={!canUpdatePermissions}
-                            onClick={() =>
-                              togglePermission(
-                                permission.key
-                              )
-                            }
-                            className={`flex min-h-16 items-center gap-3 rounded-2xl border p-4 text-left transition ${
-                              isChecked
-                                ? "border-blue-200 bg-blue-50 text-blue-800"
-                                : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-slate-50"
-                            } ${
-                              !canUpdatePermissions
-                                ? "cursor-not-allowed opacity-60"
-                                : ""
-                            }`}
-                          >
-                            <span
-                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${
-                                isChecked
-                                  ? "border-blue-600 bg-blue-600 text-white"
-                                  : "border-slate-200 bg-slate-100 text-transparent"
-                              }`}
+                  {showCreateRole && (
+                    <form
+                      onSubmit={handleCreateRole}
+                      className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-white p-4"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-sm font-bold text-slate-900">
+                          New role details
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowCreateRole(false)
+                          }
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                          aria-label="Close create role form"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid gap-2">
+                        <Label htmlFor="role-name">
+                          Role name
+                        </Label>
+
+                        <Input
+                          id="role-name"
+                          value={newRoleName}
+                          onChange={event =>
+                            setNewRoleName(
+                              event.target.value
+                            )
+                          }
+                          placeholder="Example: Tax Clerk"
+                        />
+                      </div>
+
+                      <div className="grid gap-2">
+                        <Label htmlFor="role-description">
+                          Description
+                        </Label>
+
+                        <Input
+                          id="role-description"
+                          value={newRoleDescription}
+                          onChange={event =>
+                            setNewRoleDescription(
+                              event.target.value
+                            )
+                          }
+                          placeholder="Short role purpose"
+                        />
+                      </div>
+
+                      {createRoleMutation.error && (
+                        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+                          {createRoleMutation.error.message}
+                        </p>
+                      )}
+
+                      <Button
+                        type="submit"
+                        disabled={
+                          !newRoleName.trim() ||
+                          createRoleMutation.isPending
+                        }
+                        className="h-10 w-fit rounded-xl bg-slate-900 px-4 text-white hover:bg-blue-700"
+                      >
+                        {createRoleMutation.isPending && (
+                          <LoaderCircle className="h-4 w-4 animate-spin" />
+                        )}
+                        Create role
+                      </Button>
+                    </form>
+                  )}
+                </div>
+
+                <div className="mt-6">
+                  <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Available Roles ({filteredRoles.length})
+                  </p>
+
+                  <div className="space-y-3">
+                    {filteredRoles.map((role, index) => {
+                      const isSelected =
+                        role.id === selectedRole?.id;
+
+                      return (
+                        <button
+                          key={role.id}
+                          type="button"
+                          onClick={() =>
+                            setSelectedRoleId(role.id)
+                          }
+                          className={`flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left shadow-sm transition ${
+                            isSelected
+                              ? "border-blue-300 bg-blue-50 ring-1 ring-blue-200"
+                              : "border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div
+                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${getRoleIconClassName(role, index)}`}
                             >
-                              <Check className="h-4 w-4" />
-                            </span>
+                              <ShieldCheck className="h-5 w-5" />
+                            </div>
 
-                            <span className="min-w-0">
-                              <span className="block font-bold">
-                                {permission.title}
-                              </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-bold text-slate-900">
+                                {role.name}
+                              </p>
 
-                              <span className="mt-0.5 block text-xs font-medium opacity-70">
-                                {permission.key}
-                              </span>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </PermissionSection>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
-        </section>
+                              <p className="truncate text-xs font-medium text-slate-500">
+                                {role.key}
+                              </p>
+                            </div>
+                          </div>
+
+                          <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-bold uppercase text-slate-500">
+                            {role.is_system
+                              ? "System"
+                              : "Custom"}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    {filteredRoles.length === 0 && (
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-500">
+                        No role matched your search.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </aside>
+
+              {selectedRole ? (
+                <RoleDetailsPanel
+                  selectedRole={selectedRole}
+                  permissions={permissions}
+                  permissionGroups={permissionGroups}
+                  filteredPermissions={filteredPermissions}
+                  selectedPermissions={selectedPermissions}
+                  draftPermissionKeys={draftPermissionKeys}
+                  editRoleName={editRoleName}
+                  editRoleDescription={editRoleDescription}
+                  setEditRoleName={setEditRoleName}
+                  setEditRoleDescription={
+                    setEditRoleDescription
+                  }
+                  canUpdateRole={canUpdateRole}
+                  canDeleteRole={canDeleteRole}
+                  canUpdatePermissions={
+                    canUpdatePermissions
+                  }
+                  hasDraftChanges={hasDraftChanges}
+                  updateRoleMutation={
+                    updateRoleMutation
+                  }
+                  deleteRoleMutation={
+                    deleteRoleMutation
+                  }
+                  updatePermissionsMutation={
+                    updatePermissionsMutation
+                  }
+                  getGroupPermissions={getGroupPermissions}
+                  getRolePermissionCount={
+                    getRolePermissionCount
+                  }
+                  togglePermission={togglePermission}
+                  handleUpdateRoleDetails={
+                    handleUpdateRoleDetails
+                  }
+                  handleDeleteRole={handleDeleteRole}
+                />
+              ) : (
+                <div className="flex min-h-[420px] items-center justify-center p-6 text-center text-sm font-medium text-slate-500">
+                  No role exists yet.
+                </div>
+              )}
+            </div>
+          </section>
+        )}
       </div>
     </main>
+  );
+}
+
+function selectedRolePermissionSignature(role?: Role) {
+  return getPermissionSignature(
+    getPermissionKeys(role)
+  );
+}
+
+function RoleDetailsPanel({
+  selectedRole,
+  permissions,
+  permissionGroups,
+  filteredPermissions,
+  selectedPermissions,
+  draftPermissionKeys,
+  editRoleName,
+  editRoleDescription,
+  setEditRoleName,
+  setEditRoleDescription,
+  canUpdateRole,
+  canDeleteRole,
+  canUpdatePermissions,
+  hasDraftChanges,
+  updateRoleMutation,
+  deleteRoleMutation,
+  updatePermissionsMutation,
+  getGroupPermissions,
+  getRolePermissionCount,
+  togglePermission,
+  handleUpdateRoleDetails,
+  handleDeleteRole,
+}: {
+  selectedRole: Role;
+  permissions: RbacPermission[];
+  permissionGroups: {
+    key: string;
+    title: string;
+    icon: LucideIcon;
+  }[];
+  filteredPermissions: RbacPermission[];
+  selectedPermissions: Set<string>;
+  draftPermissionKeys: string[];
+  editRoleName: string;
+  editRoleDescription: string;
+  setEditRoleName: (value: string) => void;
+  setEditRoleDescription: (value: string) => void;
+  canUpdateRole: boolean;
+  canDeleteRole: boolean;
+  canUpdatePermissions: boolean;
+  hasDraftChanges: boolean;
+  updateRoleMutation: ReturnType<typeof useUpdateRole>;
+  deleteRoleMutation: ReturnType<typeof useDeleteRole>;
+  updatePermissionsMutation: ReturnType<
+    typeof useUpdateRolePermissions
+  >;
+  getGroupPermissions: (
+    groupKey: string
+  ) => RbacPermission[];
+  getRolePermissionCount: (
+    role: Role,
+    groupKey?: string
+  ) => number;
+  togglePermission: (permissionKey: string) => void;
+  handleUpdateRoleDetails: (
+    event: FormEvent<HTMLFormElement>
+  ) => void;
+  handleDeleteRole: () => void;
+}) {
+  return (
+    <section className="min-w-0">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+          <div>
+            <h2 className="text-2xl font-bold">
+              {selectedRole.name}
+            </h2>
+
+            <p className="mt-1 text-sm font-semibold text-blue-100">
+              key: {selectedRole.key}
+            </p>
+
+            <p className="mt-3 max-w-2xl text-sm font-medium text-blue-50">
+              {selectedRole.description ||
+                "No description provided."}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold uppercase">
+              {draftPermissionKeys.length} Permissions
+            </span>
+
+            <span className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold uppercase">
+              {selectedRole.is_system
+                ? "System Role"
+                : "Custom Role"}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-5 p-5 sm:p-6">
+        {selectedRole.is_system ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+            Backend system roles locked hain. Permissions edit karne ke liye
+            custom role create karo.
+          </div>
+        ) : (
+          <form
+            onSubmit={handleUpdateRoleDetails}
+            className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_1.3fr_auto]"
+          >
+            <div className="grid gap-2">
+              <Label htmlFor={`edit-role-name-${selectedRole.id}`}>
+                Role name
+              </Label>
+
+              <Input
+                id={`edit-role-name-${selectedRole.id}`}
+                value={editRoleName}
+                disabled={!canUpdateRole}
+                onChange={event =>
+                  setEditRoleName(event.target.value)
+                }
+                className="h-10 bg-white"
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label
+                htmlFor={`edit-role-description-${selectedRole.id}`}
+              >
+                Description
+              </Label>
+
+              <Input
+                id={`edit-role-description-${selectedRole.id}`}
+                value={editRoleDescription}
+                disabled={!canUpdateRole}
+                onChange={event =>
+                  setEditRoleDescription(
+                    event.target.value
+                  )
+                }
+                className="h-10 bg-white"
+              />
+            </div>
+
+            <div className="flex items-end gap-2">
+              <Button
+                type="submit"
+                disabled={
+                  !canUpdateRole ||
+                  !editRoleName.trim() ||
+                  updateRoleMutation.isPending
+                }
+                className="h-10 bg-slate-900 text-white hover:bg-blue-700"
+              >
+                {updateRoleMutation.isPending ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                Details
+              </Button>
+
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={
+                  !canDeleteRole ||
+                  deleteRoleMutation.isPending
+                }
+                onClick={handleDeleteRole}
+                className="h-10"
+              >
+                {deleteRoleMutation.isPending ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Trash2 className="h-4 w-4" />
+                )}
+                Delete
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {(updateRoleMutation.error ||
+          deleteRoleMutation.error ||
+          updatePermissionsMutation.error) && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            {updateRoleMutation.error?.message ||
+              deleteRoleMutation.error?.message ||
+              updatePermissionsMutation.error?.message}
+          </div>
+        )}
+
+        {!selectedRole.is_system && (
+          <div
+            className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${
+              hasDraftChanges
+                ? "border-blue-200 bg-blue-50 text-blue-800"
+                : "border-emerald-200 bg-emerald-50 text-emerald-700"
+            }`}
+          >
+            {hasDraftChanges
+              ? "Permission changes ready hain. Save changes click karo."
+              : "Permissions backend ke saath synced hain."}
+          </div>
+        )}
+
+        {permissionGroups.map(group => {
+          const groupPermissions =
+            getGroupPermissions(group.key);
+          const Icon = group.icon;
+
+          if (groupPermissions.length === 0) {
+            return null;
+          }
+
+          return (
+            <PermissionSection
+              key={group.key}
+              title={group.title}
+              icon={Icon}
+              selectedCount={getRolePermissionCount(
+                {
+                  ...selectedRole,
+                  permissions: permissions.filter(
+                    permission =>
+                      selectedPermissions.has(
+                        permission.key
+                      )
+                  ),
+                },
+                group.key
+              )}
+              totalCount={
+                permissions.filter(
+                  permission =>
+                    permission.group === group.key
+                ).length
+              }
+            >
+              {groupPermissions.map(permission => {
+                const isChecked =
+                  selectedPermissions.has(
+                    permission.key
+                  );
+
+                return (
+                  <button
+                    key={permission.key}
+                    type="button"
+                    disabled={
+                      selectedRole.is_system ||
+                      !canUpdatePermissions
+                    }
+                    onClick={() =>
+                      togglePermission(permission.key)
+                    }
+                    className={`flex min-h-16 items-center gap-3 rounded-2xl border p-4 text-left transition ${
+                      isChecked
+                        ? "border-blue-200 bg-blue-50 text-blue-800"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-slate-50"
+                    } ${
+                      selectedRole.is_system ||
+                      !canUpdatePermissions
+                        ? "cursor-not-allowed opacity-60"
+                        : ""
+                    }`}
+                  >
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${
+                        isChecked
+                          ? "border-blue-600 bg-blue-600 text-white"
+                          : "border-slate-200 bg-slate-100 text-transparent"
+                      }`}
+                    >
+                      <Check className="h-4 w-4" />
+                    </span>
+
+                    <span className="min-w-0">
+                      <span className="block font-bold">
+                        {getPermissionTitle(permission)}
+                      </span>
+
+                      <span className="mt-0.5 block text-xs font-medium opacity-70">
+                        {permission.key}
+                      </span>
+
+                      {permission.description && (
+                        <span className="mt-1 block text-xs font-medium opacity-70">
+                          {permission.description}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </PermissionSection>
+          );
+        })}
+
+        {filteredPermissions.length === 0 && (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm font-medium text-slate-500">
+            No permission matched your search.
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -752,10 +1152,10 @@ function PermissionSection({
   children,
 }: {
   title: string;
-  icon: typeof MessageSquareText;
+  icon: LucideIcon;
   selectedCount: number;
   totalCount: number;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">

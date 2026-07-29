@@ -29,11 +29,11 @@ export default function ContactActions({
   const { data: currentUser } = useCurrentUser();
   const canUpdate = hasPermission(
     currentUser?.role,
-    "contact:update"
+    "contacts.update"
   );
   const canDelete = hasPermission(
     currentUser?.role,
-    "contact:delete"
+    "contacts.delete"
   );
 
   const [isEditing, setIsEditing] = useState(false);

@@ -14,7 +14,7 @@ export default function AdminContactsPage() {
   const { data: currentUser } = useCurrentUser();
   const canReadContacts = hasPermission(
     currentUser?.role,
-    "contact:read"
+    "contacts.read"
   );
 
   const {
@@ -30,7 +30,7 @@ export default function AdminContactsPage() {
 
   if (currentUser && !canReadContacts) {
     return (
-      <AdminAccessDenied description="Your role does not have contact:read permission." />
+      <AdminAccessDenied description="Your role does not have contacts.read permission." />
     );
   }
 

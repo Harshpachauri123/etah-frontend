@@ -14,7 +14,7 @@ export default function AdminUsersPage() {
   const { data: currentUser } = useCurrentUser();
   const canReadUsers = hasPermission(
     currentUser?.role,
-    "user:read"
+    "users.read"
   );
 
   const {
@@ -30,7 +30,7 @@ export default function AdminUsersPage() {
 
   if (currentUser && !canReadUsers) {
     return (
-      <AdminAccessDenied description="Your role does not have user:read permission." />
+      <AdminAccessDenied description="Your role does not have users.read permission." />
     );
   }
 

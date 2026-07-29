@@ -20,8 +20,9 @@ import {
   useDeleteUser,
   useUpdateUser,
 } from "@/hooks/use-users";
+import { useRoles } from "@/hooks/use-rbac";
 import {
-  USER_ROLES,
+  getUserRoleOptions,
   hasPermission,
 } from "@/lib/admin-roles";
 import type { User } from "@/types/user";
@@ -36,11 +37,11 @@ export default function UserActions({
   const { data: currentUser } = useCurrentUser();
   const canUpdate = hasPermission(
     currentUser?.role,
-    "user:update"
+    "users.update"
   );
   const canDelete = hasPermission(
     currentUser?.role,
-    "user:delete"
+    "users.delete"
   );
 
   const [isEditing, setIsEditing] = useState(false);
@@ -50,6 +51,10 @@ export default function UserActions({
 
   const updateUserMutation = useUpdateUser();
   const deleteUserMutation = useDeleteUser();
+  const { data: roles = [] } = useRoles({
+    enabled: canUpdate,
+  });
+  const roleOptions = getUserRoleOptions(roles);
 
   function openEditDialog() {
     setName(user.name);
@@ -234,12 +239,12 @@ export default function UserActions({
                     setRole(event.target.value)
                   }
                 >
-                  {USER_ROLES.map((roleOption) => (
+                  {roleOptions.map((roleOption) => (
                     <NativeSelectOption
-                      key={roleOption}
-                      value={roleOption}
+                      key={roleOption.key}
+                      value={roleOption.key}
                     >
-                      {roleOption}
+                      {roleOption.label}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>

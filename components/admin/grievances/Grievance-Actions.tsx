@@ -29,11 +29,11 @@ export default function GrievanceActions({
   const { data: currentUser } = useCurrentUser();
   const canUpdate = hasPermission(
     currentUser?.role,
-    "grievance:update"
+    "grievances.update"
   );
   const canDelete = hasPermission(
     currentUser?.role,
-    "grievance:delete"
+    "grievances.delete"
   );
 
   const [isEditing, setIsEditing] = useState(false);

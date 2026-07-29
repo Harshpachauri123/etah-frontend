@@ -13,6 +13,7 @@ import {
 import AdminStatCard from "@/components/admin/AdminStatCard";
 import { useContacts } from "@/hooks/use-contacts";
 import { useGrievances } from "@/hooks/use-grievances";
+import { useRoles } from "@/hooks/use-rbac";
 import {
   useCurrentUser,
   useUsers,
@@ -39,15 +40,19 @@ export default function AdminDashboardPage() {
   const { data: currentUser } = useCurrentUser();
   const canReadContacts = hasPermission(
     currentUser?.role,
-    "contact:read"
+    "contacts.read"
   );
   const canReadGrievances = hasPermission(
     currentUser?.role,
-    "grievance:read"
+    "grievances.read"
   );
   const canReadUsers = hasPermission(
     currentUser?.role,
-    "user:read"
+    "users.read"
+  );
+  const canReadRoles = hasPermission(
+    currentUser?.role,
+    "roles.read"
   );
 
   const contactsQuery = useContacts({
@@ -59,6 +64,9 @@ export default function AdminDashboardPage() {
   const usersQuery = useUsers({
     enabled: canReadUsers,
   });
+  const rolesQuery = useRoles({
+    enabled: canReadRoles,
+  });
 
   const contacts =
     contactsQuery.data ?? [];
@@ -66,6 +74,8 @@ export default function AdminDashboardPage() {
     grievancesQuery.data ?? [];
   const users =
     usersQuery.data ?? [];
+  const roles =
+    rolesQuery.data ?? [];
 
   return (
     <main className="p-4 sm:p-6 lg:p-8">
@@ -135,8 +145,16 @@ export default function AdminDashboardPage() {
 
           <AdminStatCard
             title="Roles"
-            value={3}
-            description="Frontend permission roles"
+            value={
+              canReadRoles
+                ? getStatValue(
+                    rolesQuery.isLoading,
+                    rolesQuery.isError,
+                    roles.length
+                  )
+                : "No access"
+            }
+            description="Database permission roles"
             icon={KeyRound}
             iconClassName="bg-fuchsia-100 text-fuchsia-600"
           />
@@ -239,7 +257,7 @@ export default function AdminDashboardPage() {
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Create frontend roles and preview which operations each role can
+              Create database roles and decide which operations each role can
               perform.
             </p>
 

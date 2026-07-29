@@ -12,7 +12,7 @@ export default function AdminGrievancesPage() {
   const { data: currentUser } = useCurrentUser();
   const canReadGrievances = hasPermission(
     currentUser?.role,
-    "grievance:read"
+    "grievances.read"
   );
 
   const {
@@ -27,7 +27,7 @@ export default function AdminGrievancesPage() {
 
   if (currentUser && !canReadGrievances) {
     return (
-      <AdminAccessDenied description="Your role does not have grievance:read permission." />
+      <AdminAccessDenied description="Your role does not have grievances.read permission." />
     );
   }
 

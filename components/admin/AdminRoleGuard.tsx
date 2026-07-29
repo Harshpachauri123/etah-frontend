@@ -4,7 +4,7 @@ import { ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { useCurrentUser } from "@/hooks/use-users";
-import { isAdminRole } from "@/lib/admin-roles";
+import { isDashboardRole } from "@/lib/admin-roles";
 
 type AdminRoleGuardProps = {
   children: ReactNode;
@@ -21,7 +21,7 @@ export default function AdminRoleGuard({
   } = useCurrentUser();
 
   const canAccessAdmin =
-    currentUser && isAdminRole(currentUser.role);
+    currentUser && isDashboardRole(currentUser.role);
 
   useEffect(() => {
     if (!isLoading && isError) {
